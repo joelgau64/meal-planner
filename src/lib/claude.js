@@ -16,9 +16,11 @@ export async function claudeJSON(system,user,withSearch=false){
 // Vision : reste sur Sonnet par défaut. Testé avec Haiku 4.5 → hallucinations
 // sur l'OCR de photos (mots inventés, texte incohérent). Le gain de coût ne
 // vaut pas la perte de fiabilité sur cette tâche précise.
-export async function claudeVision(prompt,base64,mediaType,model="claude-sonnet-4-5"){
-  const res=await fetch("/api/claude",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model,max_tokens:1500,system:"Tu es un chef cuisinier expert. Retourne UNIQUEMENT un JSON valide, sans backticks.",messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:mediaType,data:base64}},{type:"text",text:prompt}]}]})});
+// Sonnet 5.6 réfléchit toujours, et ça compte dans max_tokens : effort bas + marge.
+export async function claudeVision(prompt,base64,mediaType,model="claude-sonnet-5-6"){
+  const res=await fetch("/api/claude",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model,max_tokens:4000,output_config:{effort:"low"},system:"Tu es un chef cuisinier expert. Retourne UNIQUEMENT un JSON valide, sans backticks.",messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:mediaType,data:base64}},{type:"text",text:prompt}]}]})});
   const data=await res.json();
+  if(!res.ok){console.error("claudeVision error:",data);return null;}
   return parseJSON((data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join(""));
 }
 export function parseJSON(text){
@@ -31,10 +33,11 @@ export function parseJSON(text){
   }catch{return null;}
 }
 
-export const FRIGO_JSON_PROMPT=`Tu regardes la photo d'un emballage de produit frais (viande, poisson ou volaille). Retourne EXACTEMENT ce JSON sans backticks, sans virgule dans les valeurs:
+// Fonction (et non constante) : la date du jour est recalculée à chaque scan.
+export const frigoJsonPrompt=(today=new Date())=>`Tu regardes la photo d'un emballage de produit frais (viande, poisson ou volaille). Retourne EXACTEMENT ce JSON sans backticks, sans virgule dans les valeurs:
 {"article":"nom court du produit ex: Poulet ou Saumon","proteine":"Viande|Poisson|Volaille|Autre","forme":"Filet|Cuisses|Pavé|Steak|Entier|Haché|Tranches|Autre","date_peremption":"AAAA-MM-JJ (la date limite de consommation lisible sur l'emballage)","quantite":"ex: 500g ou 4 pièces si visible sinon vide"}
 Si la date n'est pas lisible, mets null pour date_peremption. Ne mets JAMAIS de virgule dans une valeur.
-IMPORTANT: nous sommes en 2026. Une date limite de consommation est TOUJOURS dans le futur proche (quelques jours à quelques semaines). Si tu lis une année passée comme 2023 ou 2024, tu as mal lu le chiffre — relis attentivement, l'année est 2026 (ou 2027 en fin d'année).`;
+IMPORTANT: nous sommes le ${today.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}. Une date limite de consommation est presque toujours dans le futur proche (quelques jours à quelques semaines). Si tu lis une année antérieure à ${today.getFullYear()}, tu as probablement mal lu le chiffre : relis attentivement. En fin d'année, la date peut tomber en ${today.getFullYear()+1}.`;
 
 export const RECIPE_JSON_PROMPT=`Retourne exactement ce JSON sans backticks:
 {"nom":"nom du plat en français","categorie":"Déjeuner","temps":30,"portions":4,"ingredients":"liste avec quantités en g/ml, UN ingrédient par ligne","instructions":"étapes numérotées","tags":[],"note":"","sourceUrl":""}`;

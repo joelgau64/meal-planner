@@ -4,7 +4,7 @@ import { RepasPicker } from "./RepasPicker";
 import { mettreEnFile } from "../../lib/liens";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { peekCached, setCache } from "../../lib/cache";
-import { FRIGO_JSON_PROMPT, claudeVision } from "../../lib/claude";
+import { frigoJsonPrompt, claudeVision } from "../../lib/claude";
 import { DB_FRIGO } from "../../lib/constants";
 import { localISO } from "../../lib/dates";
 import { logError } from "../../lib/errors";
@@ -61,7 +61,7 @@ export function FrigoTab({toast,onCookWith}){
     const reader=new FileReader();
     reader.onload=async(e)=>{
       const base64=e.target.result.split(",")[1];
-      const r=await claudeVision(FRIGO_JSON_PROMPT,base64,file.type);
+      const r=await claudeVision(frigoJsonPrompt(),base64,file.type);
       if(r?.article){
         setDraft({
           article:r.article||"",
