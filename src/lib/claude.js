@@ -1,7 +1,7 @@
 
 // ── Claude API ────────────────────────────────────────────────────────────────
 export async function claudeJSON(system,user,withSearch=false){
-  const body={model:"claude-haiku-4-5-20251001",max_tokens:1500,system,messages:[{role:"user",content:user}]};
+  const body={model:"claude-haiku-5-5",max_tokens:4000,output_config:{effort:"low"},system,messages:[{role:"user",content:user}]};
   if(withSearch)body.tools=[{type:"web_search_20250305",name:"web_search"}];
   try{
     const res=await fetch("/api/claude",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});

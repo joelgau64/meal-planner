@@ -130,12 +130,13 @@ export default async function handler(req, res) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-api-key': anthropicKey, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001', max_tokens: 1500,
+        model: 'claude-haiku-5-5', max_tokens: 4000, output_config: { effort: 'low' },
         system: 'Chef cuisinier. Retourne UNIQUEMENT un tableau JSON valide, sans backtick.',
         messages: [{ role: 'user', content: `Date: ${today}, saison: ${saison}, région: Île-de-France. Demande: "${query}". 8 recettes pour 4 personnes. Format: {"titre":"...","description":"...","categorie":"Déjeuner|Dîner|Dessert","temps":30,"difficulte":"Facile|Moyen|Difficile","url":"","emoji":"🍽️"}. Tableau JSON UNIQUEMENT.` }],
       })
     });
     const d = await r.json();
+    if (!r.ok) throw new Error(d.error?.message || `Claude API ${r.status}`);
     const text = (d.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
     const match = text.match(/\[[\s\S]*\]/);
     if (!match) throw new Error('No JSON');

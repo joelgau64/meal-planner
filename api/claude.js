@@ -3,7 +3,8 @@ import { guard } from './_guard.js';
 // Le proxy n'accepte que les modèles utilisés par l'app, plafonne max_tokens et
 // n'autorise que l'outil web_search. Avant : relais brut de n'importe quel body
 // (modèle, tokens, serveurs MCP…) vers la clé Anthropic, ouvert à tous (CORS *).
-const MODELS = new Set(['claude-haiku-4-5-20251001', 'claude-sonnet-5-6']);
+// Haiku 4.5 reste accepté le temps que les onglets déjà ouverts se rechargent.
+const MODELS = new Set(['claude-haiku-5-5', 'claude-haiku-4-5-20251001', 'claude-sonnet-5-6']);
 const MAX_TOKENS = 4000;
 
 export default async function handler(req, res) {
